@@ -37,6 +37,28 @@
       #controller, #dmca {
         padding-left: 4em;
       }
+      /* The instruction panels are a fixed 1000px wide (style.css sizes every
+         div), which scrolls sideways on a phone. Stack them instead. */
+      @media (max-width: 1040px) {
+        #controls,
+        #controls div {
+          width: auto;
+          max-width: 100%;
+          height: auto;
+          padding: 0.5em;
+          /* max-width applies to the content box by default, so the padding
+             would still push these past the viewport. */
+          box-sizing: border-box;
+          /* The underscore separator is one long unbreakable run. */
+          overflow-wrap: anywhere;
+        }
+        #controls {
+          flex-direction: column;
+        }
+        #controller, #dmca {
+          padding-left: 0.5em;
+        }
+      }
     </style>
   </head>
   <body>

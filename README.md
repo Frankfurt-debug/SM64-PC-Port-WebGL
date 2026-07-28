@@ -2,6 +2,20 @@
 
     Enjoy this super cool port I guess
 
+## Single-file build
+
+`sm64-standalone.html` is the entire game in one 23 MB HTML file — the WASM is
+embedded as base64 and handed to the Emscripten loader via `Module.wasmBinary`,
+and the JS, styles, fonts and images are inlined too. Download it and open it
+directly; it needs no web server and no network connection.
+
+Regenerate it after changing any source file with:
+
+    python3 build-standalone.py
+
+Both the standalone build and `index.html` include on-screen touch controls
+(dual sticks plus A/B/Z/L/R/Start) that appear automatically on touch devices.
+
 <img src="images/SuperMario64.png" alt="Alt text" title="Optional title" width="250" height="100">
 
 PC Port in the Web, this took a while to get, 

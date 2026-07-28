@@ -1,6 +1,38 @@
+/* Every control derives both its size and its offset from these, so the
+   bottom-right cluster stays collision-free at any viewport: each control is
+   inset by the full width of the controls between it and the corner. The
+   clamp() floors keep buttons tappable on short landscape phones without the
+   vmin-based offsets shrinking out from under them. Declared on :root because
+   #tcToggle lives outside #touchControls and needs them too. */
+:root {
+  --tc-edge: clamp(10px, 3vmin, 20px);
+  --tc-gap: clamp(8px, 2vmin, 14px);
+  --tc-row: clamp(26px, 7vmin, 42px);
+  --tc-stick: clamp(84px, 26vmin, 140px);
+  --tc-cam: clamp(70px, 20vmin, 110px);
+  --tc-a: clamp(48px, 15vmin, 76px);
+  --tc-b: clamp(40px, 12vmin, 60px);
+  --tc-z: clamp(36px, 11vmin, 54px);
+
+  --tc-safe-l: env(safe-area-inset-left);
+  --tc-safe-r: env(safe-area-inset-right);
+  --tc-safe-b: env(safe-area-inset-bottom);
+  --tc-safe-t: env(safe-area-inset-top);
+}
+
+/* style.css targets every <div> on the page with a fixed 1000x300 size and a
+   gradient background. The overlay containers here must restate those
+   properties, or they get sized like an instruction panel -- which anchors the
+   right-hand buttons to a 1000px box instead of the viewport and paints a
+   gradient over the game. */
 #touchControls {
   position: fixed;
   inset: 0;
+  width: auto;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  text-align: left;
   z-index: 1000;
   pointer-events: none;
   font-family: "Mario64", Arial, sans-serif;
@@ -21,31 +53,26 @@
 
 .tc-joystick {
   position: absolute;
-  bottom: calc(4vmin + env(safe-area-inset-bottom));
-  width: 26vmin;
-  height: 26vmin;
-  max-width: 140px;
-  max-height: 140px;
-  min-width: 90px;
-  min-height: 90px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.12);
   border: 2px solid rgba(255, 255, 255, 0.35);
   pointer-events: auto;
+  box-sizing: border-box;
 }
 
 #tcMove {
-  left: calc(4vmin + env(safe-area-inset-left));
+  width: var(--tc-stick);
+  height: var(--tc-stick);
+  left: calc(var(--tc-edge) + var(--tc-safe-l));
+  bottom: calc(var(--tc-edge) + var(--tc-safe-b));
 }
 
+/* Sits inboard of the B button, so the face buttons keep the corner. */
 #tcCam {
-  right: calc(4vmin + env(safe-area-inset-right));
-  width: 20vmin;
-  height: 20vmin;
-  max-width: 110px;
-  max-height: 110px;
-  min-width: 72px;
-  min-height: 72px;
+  width: var(--tc-cam);
+  height: var(--tc-cam);
+  right: calc(var(--tc-edge) + var(--tc-a) + var(--tc-gap) + var(--tc-b) + var(--tc-gap) + var(--tc-safe-r));
+  bottom: calc(var(--tc-edge) + var(--tc-safe-b));
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -59,6 +86,7 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.55);
   border: 2px solid rgba(255, 255, 255, 0.85);
+  box-sizing: border-box;
 }
 
 .tc-btn {
@@ -72,9 +100,10 @@
   align-items: center;
   justify-content: center;
   pointer-events: auto;
-  font-size: 3.2vmin;
   padding: 0;
   margin: 0;
+  box-sizing: border-box;
+  font-size: clamp(11px, 3vmin, 18px);
 }
 
 .tc-btn.active {
@@ -83,79 +112,61 @@
 }
 
 .tc-btn--a {
-  width: 15vmin;
-  height: 15vmin;
-  max-width: 76px;
-  max-height: 76px;
-  min-width: 56px;
-  min-height: 56px;
-  right: calc(24vmin + env(safe-area-inset-right));
-  bottom: calc(22vmin + env(safe-area-inset-bottom));
+  width: var(--tc-a);
+  height: var(--tc-a);
+  right: calc(var(--tc-edge) + var(--tc-safe-r));
+  bottom: calc(var(--tc-edge) + var(--tc-safe-b));
 }
 
 .tc-btn--b {
-  width: 12vmin;
-  height: 12vmin;
-  max-width: 60px;
-  max-height: 60px;
-  min-width: 46px;
-  min-height: 46px;
-  right: calc(35vmin + env(safe-area-inset-right));
-  bottom: calc(9vmin + env(safe-area-inset-bottom));
+  width: var(--tc-b);
+  height: var(--tc-b);
+  right: calc(var(--tc-edge) + var(--tc-a) + var(--tc-gap) + var(--tc-safe-r));
+  bottom: calc(var(--tc-edge) + var(--tc-safe-b));
 }
 
 .tc-btn--z {
-  width: 11vmin;
-  height: 11vmin;
-  max-width: 54px;
-  max-height: 54px;
-  min-width: 42px;
-  min-height: 42px;
-  right: calc(14vmin + env(safe-area-inset-right));
-  bottom: calc(34vmin + env(safe-area-inset-bottom));
-  font-size: 2.6vmin;
+  width: var(--tc-z);
+  height: var(--tc-z);
+  right: calc(var(--tc-edge) + var(--tc-a) + var(--tc-gap) + var(--tc-safe-r));
+  bottom: calc(var(--tc-edge) + var(--tc-b) + var(--tc-gap) + var(--tc-safe-b));
+  font-size: clamp(10px, 2.6vmin, 15px);
+}
+
+.tc-btn--l,
+.tc-btn--r,
+.tc-btn--start {
+  height: var(--tc-row);
+  border-radius: 8px;
+  top: calc(var(--tc-edge) + var(--tc-safe-t));
+  font-size: clamp(10px, 2.6vmin, 15px);
 }
 
 .tc-btn--l,
 .tc-btn--r {
-  width: 15vmin;
-  height: 8vmin;
-  max-width: 74px;
-  max-height: 42px;
-  min-width: 52px;
-  min-height: 30px;
-  border-radius: 10px;
-  top: calc(2vmin + env(safe-area-inset-top));
-  font-size: 2.6vmin;
+  width: clamp(52px, 15vmin, 74px);
 }
 
 .tc-btn--l {
-  left: calc(2vmin + env(safe-area-inset-left));
+  left: calc(var(--tc-edge) + var(--tc-safe-l));
 }
 
 .tc-btn--r {
-  right: calc(2vmin + env(safe-area-inset-right));
+  right: calc(var(--tc-edge) + var(--tc-safe-r));
 }
 
 .tc-btn--start {
-  width: 18vmin;
-  height: 6.5vmin;
-  max-width: 92px;
-  max-height: 34px;
-  min-width: 64px;
-  min-height: 26px;
-  border-radius: 8px;
+  width: clamp(64px, 18vmin, 92px);
   left: 50%;
-  top: calc(2vmin + env(safe-area-inset-top));
   transform: translateX(-50%);
-  font-size: 2.1vmin;
   letter-spacing: 1px;
 }
 
+/* Tucked under the R button: the only corner no control ever reaches. */
 #tcToggle {
   position: fixed;
-  right: calc(8px + env(safe-area-inset-right));
-  bottom: calc(8px + env(safe-area-inset-bottom));
+  top: calc(var(--tc-edge) + var(--tc-row) + var(--tc-gap) + var(--tc-safe-t));
+  right: calc(var(--tc-edge) + var(--tc-safe-r));
   z-index: 1001;
   width: 40px;
   height: 40px;
@@ -169,6 +180,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -176,6 +188,9 @@
 #tcRotateHint {
   position: fixed;
   inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
   z-index: 999;
   background: rgba(0, 0, 0, 0.85);
   color: #fff;
